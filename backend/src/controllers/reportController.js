@@ -1,4 +1,3 @@
-const path = require("path");
 const mongoose = require("mongoose");
 const multer = require("multer");
 const ReportAnalysis = require("../models/ReportAnalysis");
@@ -6,13 +5,10 @@ const { extractTextFromFile } = require("../services/ocrService");
 const { analyzeReportText } = require("../services/reportAiService");
 const { getNearbyHospitals } = require("../services/hospitalService");
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, path.join(__dirname, "../../uploads")),
-  filename: (_req, file, cb) => cb(null, `${Date.now()}-${file.originalname.replace(/\s+/g, "-")}`)
-});
-
 exports.upload = multer({
-  storage,
+  // Vercel functions have ephemeral/read-only filesystems. Keep the upload in
+  // memory so the OCR service can consume the same bytes during this request.
+  storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const allowed = ["application/pdf", "image/png", "image/jpeg", "image/jpg"];

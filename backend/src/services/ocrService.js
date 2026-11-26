@@ -1,4 +1,3 @@
-const fs = require("fs/promises");
 const pdf = require("pdf-parse");
 const { createWorker } = require("tesseract.js");
 
@@ -8,18 +7,18 @@ async function extractTextFromFile(file) {
   if (!file) throw new Error("No file uploaded");
   if (!allowedTypes.includes(file.mimetype)) throw new Error("Only PDF, JPG, JPEG, and PNG reports are allowed");
 
+  if (!file.buffer) throw new Error("Uploaded report data is unavailable. Please upload the file again.");
+  if (file.mimetype === "application/pdf") {
+    const result = await pdf(file.buffer);
+    return (result.text || "").trim();
+  }
+
+  const worker = await createWorker("eng");
   try {
-    if (file.mimetype === "application/pdf") {
-      const buffer = await fs.readFile(file.path);
-      const result = await pdf(buffer);
-      return (result.text || "").trim();
-    }
-    const worker = await createWorker("eng");
-    const result = await worker.recognize(file.path);
-    await worker.terminate();
+    const result = await worker.recognize(file.buffer);
     return (result.data.text || "").trim();
   } finally {
-    fs.unlink(file.path).catch(() => {});
+    await worker.terminate();
   }
 }
 
