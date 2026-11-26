@@ -47,6 +47,7 @@ exports.analyzeReport = async (req, res) => {
 
     res.json({ success: true, report: { ...analysis, extractedText, facilities, id: saved._id, fileName: saved.fileName } });
   } catch (error) {
+    console.error("Report analysis failed:", error.stack || error.message);
     res.status(500).json({ success: false, message: error.message });
   }
 };
