@@ -1,8 +1,7 @@
 const mongoose = require("mongoose");
 const multer = require("multer");
 const ReportAnalysis = require("../models/ReportAnalysis");
-const { extractTextFromFile } = require("../services/ocrService");
-const { analyzeReportText } = require("../services/reportAiService");
+const { analyzeReportFile } = require("../services/reportAiService");
 const { getNearbyHospitals } = require("../services/hospitalService");
 
 exports.upload = multer({
@@ -23,11 +22,8 @@ exports.analyzeReport = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(patientId)) {
       return res.status(400).json({ success: false, message: "Valid patientId is required" });
     }
-    const extractedText = await extractTextFromFile(req.file);
-    if (!extractedText || extractedText.length < 10) {
-      return res.status(400).json({ success: false, message: "Could not read enough text from this report. Try a clearer image/PDF." });
-    }
-    const analysis = await analyzeReportText(extractedText, language);
+    const analysis = await analyzeReportFile(req.file, language);
+    const extractedText = analysis.extractedText || "Text extraction was unavailable for this report.";
     const shouldFetchHospitals = analysis?.doctorRecommendation?.needed || analysis?.riskLevel === "high";
     const facilities = shouldFetchHospitals ? await getNearbyHospitals(lat, lng) : [];
 
