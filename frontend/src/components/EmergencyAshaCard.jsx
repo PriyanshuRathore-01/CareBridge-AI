@@ -8,10 +8,9 @@ export default function EmergencyAshaCard() {
         <div className="rounded-2xl bg-red-600 p-3 text-white"><Siren /></div>
         <div>
           <h2 className="text-2xl font-bold text-red-800">No nearby hospital found</h2>
-          <p className="mt-2 text-red-700">You may contact an ASHA worker or local emergency support for immediate help.</p>
+          <p className="mt-2 text-red-700">For urgent help in India, contact the nationwide emergency response service.</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <a className="rounded-2xl bg-red-600 px-5 py-3 font-bold text-white" href="tel:+919999999999"><PhoneCall className="mr-2 inline" size={16} /> Call ASHA Worker</a>
-            <a className="rounded-2xl bg-white px-5 py-3 font-bold text-red-700" href="tel:108">Call Emergency 108</a>
+            <a className="rounded-2xl bg-red-600 px-5 py-3 font-bold text-white" href="tel:112"><PhoneCall className="mr-2 inline" size={16} /> Call Emergency 112</a>
           </div>
         </div>
       </div>
