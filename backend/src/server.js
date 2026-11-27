@@ -10,7 +10,7 @@ const historyRoutes = require("./routes/historyRoutes");
 const reportRoutes = require("./routes/reportRoutes");
 
 dotenv.config();
-connectDB();
+connectDB().catch(() => {});
 
 const app = express();
 const PORT = process.env.PORT || 5000;

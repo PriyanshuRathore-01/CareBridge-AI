@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const multer = require("multer");
+const connectDB = require("../config/db");
 const ReportAnalysis = require("../models/ReportAnalysis");
 const { analyzeReportFile } = require("../services/reportAiService");
 const { getNearbyHospitals } = require("../services/hospitalService");
@@ -18,6 +19,7 @@ exports.upload = multer({
 
 exports.analyzeReport = async (req, res) => {
   try {
+    await connectDB();
     const { patientId, lat, lng, language = "English" } = req.body;
     if (!mongoose.Types.ObjectId.isValid(patientId)) {
       return res.status(400).json({ success: false, message: "Valid patientId is required" });
@@ -50,6 +52,7 @@ exports.analyzeReport = async (req, res) => {
 
 exports.getReportHistory = async (req, res) => {
   try {
+    await connectDB();
     const { patientId } = req.params;
     if (!mongoose.Types.ObjectId.isValid(patientId)) {
       return res.status(400).json({ success: false, message: "Valid patientId is required" });
